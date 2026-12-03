@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="remedi_background">#E1F0DB</color>
+    <color name="remedi_primary">#476B4F</color>
+    <color name="remedi_dark">#2E5E3A</color>
+    <color name="remedi_input_bg">#FFF8FA</color>
+    <color name="remedi_white">#FFFFFF</color>
+    <color name="input_hint">#5E7364</color>
+    <color name="remedi_track">#C8D9C9</color>
+    <color name="remedi_chip_light">#EDF9EE</color>
+    <color name="remedi_skip">#D9D9D9</color>
+    <color name="remedi_clock">#4A86C8</color>
+    <color name="remedi_nav_selected">#E4E4E4</color>
+</resources>
