@@ -30,7 +30,6 @@ import java.util.UUID
 import androidx.core.view.isVisible
 
 class AddMedicationActivity : AppCompatActivity() {
-
     private val firestore = FirestoreClass()
     private lateinit var userId: String
     private var editingMedicationId: String? = null
@@ -179,7 +178,8 @@ class AddMedicationActivity : AppCompatActivity() {
                 }
 
                 startDate = target.startDate
-                startDateText.text = getString(R.string.value_with_chevron, formatDisplayDate(startDate))
+                startDateText.text =
+                    getString(R.string.value_with_chevron, formatDisplayDate(startDate))
 
                 endDate = target.endDate
                 endDateText.text = if (endDate != null) {
@@ -188,17 +188,41 @@ class AddMedicationActivity : AppCompatActivity() {
                     getString(R.string.no_end_date_arrow)
                 }
             } catch (_: Exception) {
-                Toast.makeText(this@AddMedicationActivity, "Could not load medication.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@AddMedicationActivity,
+                    "Could not load medication.",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 
     private fun setupListeners() {
-        findViewById<View>(R.id.optionTablet).setOnClickListener { selectMedicationType(MedicationType.TABLET) }
-        findViewById<View>(R.id.optionCapsule).setOnClickListener { selectMedicationType(MedicationType.CAPSULE) }
-        findViewById<View>(R.id.optionLiquid).setOnClickListener { selectMedicationType(MedicationType.LIQUID) }
-        findViewById<View>(R.id.optionDrops).setOnClickListener { selectMedicationType(MedicationType.DROPS) }
-        findViewById<View>(R.id.optionInjection).setOnClickListener { selectMedicationType(MedicationType.INJECTION) }
+        findViewById<View>(R.id.optionTablet).setOnClickListener {
+            selectMedicationType(
+                MedicationType.TABLET
+            )
+        }
+        findViewById<View>(R.id.optionCapsule).setOnClickListener {
+            selectMedicationType(
+                MedicationType.CAPSULE
+            )
+        }
+        findViewById<View>(R.id.optionLiquid).setOnClickListener {
+            selectMedicationType(
+                MedicationType.LIQUID
+            )
+        }
+        findViewById<View>(R.id.optionDrops).setOnClickListener {
+            selectMedicationType(
+                MedicationType.DROPS
+            )
+        }
+        findViewById<View>(R.id.optionInjection).setOnClickListener {
+            selectMedicationType(
+                MedicationType.INJECTION
+            )
+        }
 
         findViewById<View>(R.id.unitRow).setOnClickListener {
             val units = selectedType.units.toTypedArray()
@@ -211,8 +235,16 @@ class AddMedicationActivity : AppCompatActivity() {
                 .show()
         }
 
-        findViewById<View>(R.id.foodBeforeOption).setOnClickListener { selectFoodRelation(FoodRelation.BEFORE_MEALS) }
-        findViewById<View>(R.id.foodAfterOption).setOnClickListener { selectFoodRelation(FoodRelation.AFTER_MEALS) }
+        findViewById<View>(R.id.foodBeforeOption).setOnClickListener {
+            selectFoodRelation(
+                FoodRelation.BEFORE_MEALS
+            )
+        }
+        findViewById<View>(R.id.foodAfterOption).setOnClickListener {
+            selectFoodRelation(
+                FoodRelation.AFTER_MEALS
+            )
+        }
         findViewById<View>(R.id.foodWithOption).setOnClickListener { selectFoodRelation(FoodRelation.WITH_FOOD) }
         findViewById<View>(R.id.foodNoneOption).setOnClickListener { selectFoodRelation(FoodRelation.NONE) }
 
@@ -238,7 +270,8 @@ class AddMedicationActivity : AppCompatActivity() {
         findViewById<LinearLayout>(R.id.startDateRow).setOnClickListener {
             showDatePicker(startDate) { picked ->
                 startDate = picked
-                startDateText.text = getString(R.string.value_with_chevron, formatDisplayDate(startDate))
+                startDateText.text =
+                    getString(R.string.value_with_chevron, formatDisplayDate(startDate))
             }
         }
 
@@ -278,10 +311,18 @@ class AddMedicationActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     try {
                         firestore.deleteMedication(userId, medId)
-                        Toast.makeText(this@AddMedicationActivity, "Medication deleted.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this@AddMedicationActivity,
+                            "Medication deleted.",
+                            Toast.LENGTH_SHORT
+                        ).show()
                         finish()
                     } catch (_: Exception) {
-                        Toast.makeText(this@AddMedicationActivity, "Failed to delete.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this@AddMedicationActivity,
+                            "Failed to delete.",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             }
@@ -297,8 +338,10 @@ class AddMedicationActivity : AppCompatActivity() {
         ringTablet.visibility = if (type == MedicationType.TABLET) View.VISIBLE else View.INVISIBLE
         checkTablet.visibility = if (type == MedicationType.TABLET) View.VISIBLE else View.INVISIBLE
 
-        ringCapsule.visibility = if (type == MedicationType.CAPSULE) View.VISIBLE else View.INVISIBLE
-        checkCapsule.visibility = if (type == MedicationType.CAPSULE) View.VISIBLE else View.INVISIBLE
+        ringCapsule.visibility =
+            if (type == MedicationType.CAPSULE) View.VISIBLE else View.INVISIBLE
+        checkCapsule.visibility =
+            if (type == MedicationType.CAPSULE) View.VISIBLE else View.INVISIBLE
 
         ringLiquid.visibility = if (type == MedicationType.LIQUID) View.VISIBLE else View.INVISIBLE
         checkLiquid.visibility = if (type == MedicationType.LIQUID) View.VISIBLE else View.INVISIBLE
@@ -306,8 +349,10 @@ class AddMedicationActivity : AppCompatActivity() {
         ringDrops.visibility = if (type == MedicationType.DROPS) View.VISIBLE else View.INVISIBLE
         checkDrops.visibility = if (type == MedicationType.DROPS) View.VISIBLE else View.INVISIBLE
 
-        ringInjection.visibility = if (type == MedicationType.INJECTION) View.VISIBLE else View.INVISIBLE
-        checkInjection.visibility = if (type == MedicationType.INJECTION) View.VISIBLE else View.INVISIBLE
+        ringInjection.visibility =
+            if (type == MedicationType.INJECTION) View.VISIBLE else View.INVISIBLE
+        checkInjection.visibility =
+            if (type == MedicationType.INJECTION) View.VISIBLE else View.INVISIBLE
     }
 
     private fun selectFoodRelation(relation: FoodRelation) {
@@ -363,7 +408,8 @@ class AddMedicationActivity : AppCompatActivity() {
             label.textSize = 15f
             label.typeface = mediumFont
             label.setTextColor(darkColor)
-            label.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            label.layoutParams =
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
 
             val value = TextView(this)
             value.text = getString(R.string.value_with_chevron, time)
@@ -418,7 +464,8 @@ class AddMedicationActivity : AppCompatActivity() {
         val day = parts[2].toInt()
 
         DatePickerDialog(this, { _, pickedYear, pickedMonth, pickedDay ->
-            val formatted = String.format(Locale.US, "%04d-%02d-%02d", pickedYear, pickedMonth + 1, pickedDay)
+            val formatted =
+                String.format(Locale.US, "%04d-%02d-%02d", pickedYear, pickedMonth + 1, pickedDay)
             onPicked(formatted)
         }, year, month, day).show()
     }
@@ -463,11 +510,13 @@ class AddMedicationActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 firestore.saveMedication(userId, medication)
-                val msg = if (editingMedicationId != null) "Medication updated!" else "Medication added!"
+                val msg =
+                    if (editingMedicationId != null) "Medication updated!" else "Medication added!"
                 Toast.makeText(this@AddMedicationActivity, msg, Toast.LENGTH_SHORT).show()
                 finish()
             } catch (e: Exception) {
-                Toast.makeText(this@AddMedicationActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@AddMedicationActivity, "Error: ${e.message}", Toast.LENGTH_LONG)
+                    .show()
                 addButton.isEnabled = true
             }
         }
