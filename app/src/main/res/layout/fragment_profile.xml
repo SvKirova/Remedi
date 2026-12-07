@@ -27,17 +27,9 @@
         android:id="@+id/profileEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:textColor="@color/remedi_dark"
         android:textSize="15sp" />
-
-    <TextView
-        android:id="@+id/profileUid"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:alpha="0.7"
-        android:textColor="@color/remedi_dark"
-        android:textSize="12sp" />
 
     <Button
         android:id="@+id/logoutButton"
@@ -46,6 +38,7 @@
         android:layout_marginTop="32dp"
         android:backgroundTint="@color/remedi_white"
         android:fontFamily="@font/poppins_medium"
+        android:maxWidth="360dp"
         android:text="@string/sign_out"
         android:textAllCaps="false"
         android:textColor="@color/remedi_dark"

@@ -1,4 +1,4 @@
-package ib.mi.remedi
+package ib.mi.remedi.models
 
 /**
  * Data class representing a user in the Firestore database.

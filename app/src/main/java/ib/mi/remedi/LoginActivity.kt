@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 
 class LoginActivity : AppCompatActivity() {
@@ -120,12 +121,11 @@ class LoginActivity : AppCompatActivity() {
                 loginButton.isEnabled = true
                 if (task.isSuccessful) {
                     goToMainActivity()
+                } else if (task.exception is FirebaseNetworkException) {
+                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(
-                        this,
-                        task.exception?.message ?: "Sign-in failed. Check credentials and connection.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    passwordInput.error = getString(R.string.error_login_failed)
+                    passwordInput.requestFocus()
                 }
             }
     }

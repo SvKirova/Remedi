@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             val selectedFragment: Fragment = when (item.itemId) {
                 R.id.homeFragment -> HomeFragment()
+                R.id.medicationsFragment -> MedicationsFragment()
                 R.id.profileFragment -> ProfileFragment()
                 else -> return@setOnItemSelectedListener false
             }

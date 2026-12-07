@@ -1,4 +1,5 @@
 <resources>
+    <!-- App and welcome -->
     <string name="app_name_remedi">Remedi</string>
     <string name="tagline">Your personal medication diary.</string>
     <string name="welcome_description">Keep track of your medications, remember your doses and record how you feel along the way.</string>
@@ -20,11 +21,10 @@
     <string name="link_create_account">No account yet? <b>Create one here!</b></string>
 
     <!-- Register -->
-    <string name="label_full_name">Full name</string>
-    <string name="hint_full_name">Enter your name</string>
-    <string name="error_name_empty">Enter your name</string>
     <string name="register_title">Create account</string>
     <string name="register_subtitle">Join us to start your medication diary.</string>
+    <string name="label_full_name">Full name</string>
+    <string name="hint_full_name">Enter your name</string>
     <string name="label_confirm_password">Confirm password</string>
     <string name="hint_create_password">Create a password</string>
     <string name="hint_confirm_password">Repeat your password</string>
@@ -34,8 +34,9 @@
     <string name="link_sign_in">Already have an account? <b>Sign in</b></string>
     <string name="requirements_live">Password requirements:\n%1$s At least 8 characters (now: %2$d)\n%3$s At least one digit (now: %4$d)\n%5$s At least one special character (now: %6$d)\n%7$s Passwords match</string>
 
-    <!-- Messages -->
+    <!-- Auth and validation messages -->
     <string name="account_created">Account created. Sign in with your new password.</string>
+    <string name="error_name_empty">Enter your name</string>
     <string name="error_email_empty">Enter your email address.</string>
     <string name="error_email_invalid">Enter a valid email, for example name@example.com.</string>
     <string name="error_password_empty">Enter your password.</string>
@@ -46,15 +47,22 @@
     <string name="error_confirm_empty">Repeat your password.</string>
     <string name="error_confirm_mismatch">The passwords do not match.</string>
     <string name="error_email_taken">An account with this email already exists.</string>
-    <string name="sign_out">Sign out</string>
     <string name="error_network">No internet connection. Check your network and try again.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 
-    <!--  Home screen  -->
+    <!-- Navigation and profile -->
+    <string name="nav_home">Home</string>
+    <string name="nav_medications">Medications</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_profile">Profile</string>
+    <string name="profile_no_name">User</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="dialog_cancel">Cancel</string>
+
+    <!-- Home screen and daily doses -->
     <string name="home_title_today">Today, %1$s</string>
     <string name="home_doses_list_desc">Today\'s scheduled medications</string>
-    <string name="dose_note_title">Note for %1$s</string>
-    <string name="dose_note_hint">How did you feel? Any side effects?</string>
     <string name="home_progress">%1$d of %2$d taken</string>
     <string name="home_empty">No doses scheduled for today.</string>
     <string name="dose_detail">%1$s · %2$s</string>
@@ -64,20 +72,65 @@
     <string name="dose_take_desc">Take %1$s</string>
     <string name="dose_skip_desc">Skip %1$s</string>
     <string name="dose_note_desc">Add note for %1$s</string>
+    <string name="dose_note_title">Note for %1$s</string>
+    <string name="dose_note_hint">How did you feel? </string>
     <string name="dose_status_taken">Taken</string>
     <string name="dose_status_skipped">Skipped</string>
     <string name="dose_status_pending">Not taken yet</string>
-    <string name="dose_note_soon">Notes are coming soon</string>
-    <string name="add_medication">Add medication</string>
-    <string name="add_medication_soon">Adding medications is coming soon</string>
 
-    <!--  Bottom navigation  -->
-    <string name="nav_home">Home</string>
-    <string name="nav_medications">Medications</string>
-    <string name="nav_calendar">Calendar</string>
-    <string name="nav_profile">Profile</string>
-    <string name="nav_soon">This screen is coming soon</string>
-    <string name="sign_out_title">Sign out?</string>
-    <string name="dialog_cancel">Cancel</string>
-    <string name="profile_no_name">User</string>
+    <!-- Medications list and cards -->
+    <string name="tab_active">Active</string>
+    <string name="tab_completed">Completed</string>
+    <string name="meds_list_desc">Saved medications list</string>
+    <string name="meds_empty">No medications here yet.</string>
+    <string name="med_type_icon_desc">Medication type</string>
+    <string name="med_date_range">%1$s - %2$s</string>
+    <string name="med_ongoing_label">Ongoing</string>
+    <string name="med_days_progress">%1$d / %2$d\ndays</string>
+    <string name="med_doses_progress">%1$d / %2$d\ntimes</string>
+
+    <!-- Add and edit medication -->
+    <string name="add_medication">Add medication</string>
+    <string name="edit_medication">Edit medication</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="action_add">Add</string>
+    <string name="action_delete_medication">Delete Medication</string>
+    <string name="continue_arrow">Continue</string>
+    <string name="value_with_chevron">%1$s &gt;</string>
+
+    <!-- Medication types -->
+    <string name="med_type_tablets">Tablets</string>
+    <string name="med_type_capsule">Capsule</string>
+    <string name="med_type_liquid">Liquid</string>
+    <string name="med_type_drops">Drops</string>
+    <string name="med_type_injection">Injection</string>
+
+    <!-- Medication details and food -->
+    <string name="label_name">Name</string>
+    <string name="hint_med_name">Advil 1000mg</string>
+    <string name="label_single_dose">Single dose</string>
+    <string name="hint_single_dose">Amount from 0.5</string>
+    <string name="label_type">Type</string>
+    <string name="default_unit_pill">pill &gt;</string>
+    <string name="food_before_meals">Before\nmeals</string>
+    <string name="food_after_meals">After\nmeals</string>
+    <string name="food_with_food">With\nfood</string>
+    <string name="food_nevermind">Nevermind</string>
+
+    <!-- Medication schedule -->
+    <string name="schedule_title">Schedule</string>
+    <string name="dose_number_label">Dose %1$d</string>
+    <string name="label_more">More</string>
+    <string name="label_plus">+</string>
+    <string name="label_days_taken">Days Taken</string>
+    <string name="day_mon">M</string>
+    <string name="day_tue">Tue</string>
+    <string name="day_wed">W</string>
+    <string name="day_thu">Th</string>
+    <string name="day_fri">F</string>
+    <string name="day_sat">Sat</string>
+    <string name="day_sun">Sun</string>
+    <string name="label_start_date">Start date</string>
+    <string name="label_end_date">End date</string>
+    <string name="no_end_date_arrow">No end date &gt;</string>
 </resources>

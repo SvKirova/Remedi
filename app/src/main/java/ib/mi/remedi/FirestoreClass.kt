@@ -1,7 +1,11 @@
 package ib.mi.remedi
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
+import ib.mi.remedi.models.Medication
+import ib.mi.remedi.models.User
+import ib.mi.remedi.models.IntakeLog
 
 /**
  * A class that handles Firestore operations using Kotlin coroutines.
@@ -44,26 +48,133 @@ class FirestoreClass {
     }
 
     /**
-     * Updates specific fields in a user's Firestore document.
+     * Saves or merges a medication schedule in the user's medications subcollection.
      *
-     * @param userId The ID of the user whose data is to be updated.
-     * @param updatedData A map containing the fields to be updated.
-     *                    Fields with `null` or blank string values will be ignored.
-     * @throws Exception If there is an error during the update operation.
+     * @param userId The ID of the user who owns the medication.
+     * @param medication The medication object to save.
+     * @throws Exception If there is an error during the save operation.
      */
-    suspend fun updateUserData(userId: String, updatedData: Map<String, Any?>) {
+    suspend fun saveMedication(userId: String, medication: Medication) {
         try {
-            val filteredData = updatedData.filterValues { value ->
-                value != null && !(value is String && value.isBlank())
-            }
-            if (filteredData.isEmpty()) return
-
             mFireStore.collection("users")
                 .document(userId)
-                .update(filteredData)
+                .collection("medications")
+                .document(medication.id)
+                .set(medication, SetOptions.merge())
                 .await()
         } catch (e: Exception) {
-            throw Exception("Error updating user data: ${e.message}")
+            throw Exception("Error saving medication: ${e.message}")
+        }
+    }
+
+    /**
+     * Loads all medication schedules for a user from Firestore.
+     *
+     * @param userId The ID of the user whose medications are to be loaded.
+     * @return A list of valid Medication objects stored under the user's document.
+     * @throws Exception If there is an error during the fetch operation.
+     */
+    suspend fun loadMedications(userId: String): List<Medication> {
+        try {
+            val snapshot = mFireStore.collection("users")
+                .document(userId)
+                .collection("medications")
+                .get()
+                .await()
+
+            return snapshot.documents.mapNotNull { doc ->
+                doc.data?.let { Medication.fromMap(it) }
+            }
+        } catch (e: Exception) {
+            throw Exception("Error loading medications: ${e.message}")
+        }
+    }
+
+    /**
+     * Deletes a medication schedule from the user's medications subcollection.
+     *
+     * @param userId The ID of the user who owns the medication.
+     * @param medicationId The ID of the medication document to delete.
+     * @throws Exception If there is an error during the delete operation.
+     */
+    suspend fun deleteMedication(userId: String, medicationId: String) {
+        try {
+            mFireStore.collection("users")
+                .document(userId)
+                .collection("medications")
+                .document(medicationId)
+                .delete()
+                .await()
+        } catch (e: Exception) {
+            throw Exception("Error deleting medication: ${e.message}")
+        }
+    }
+
+    /**
+     * Saves or merges a daily intake log in the user's intakeLogs subcollection.
+     *
+     * @param userId The ID of the user who owns the intake log.
+     * @param log The intake log object to save.
+     * @throws Exception If there is an error during the save operation.
+     */
+    suspend fun saveIntakeLog(userId: String, log: IntakeLog) {
+        try {
+            mFireStore.collection("users")
+                .document(userId)
+                .collection("intakeLogs")
+                .document(log.id)
+                .set(log, SetOptions.merge())
+                .await()
+        } catch (e: Exception) {
+            throw Exception("Error saving intake log: ${e.message}")
+        }
+    }
+
+    /**
+     * Loads all daily intake logs for a user from Firestore.
+     *
+     * @param userId The ID of the user whose intake logs are to be loaded.
+     * @return A list of valid IntakeLog objects stored under the user's document.
+     * @throws Exception If there is an error during the fetch operation.
+     */
+    suspend fun loadIntakeLogs(userId: String): List<IntakeLog> {
+        try {
+            val snapshot = mFireStore.collection("users")
+                .document(userId)
+                .collection("intakeLogs")
+                .get()
+                .await()
+
+            return snapshot.documents.mapNotNull { doc ->
+                doc.data?.let { IntakeLog.fromMap(it) }
+            }
+        } catch (e: Exception) {
+            throw Exception("Error loading intake logs: ${e.message}")
+        }
+    }
+
+    /**
+     * Updates specific fields in a user's intake log document while preserving other fields.
+     *
+     * @param userId The ID of the user who owns the intake log.
+     * @param logId The ID of the intake log document to update.
+     * @param changes A map containing only the fields and new values to update.
+     * @throws Exception If there is an error during the update operation.
+     */
+    suspend fun updateIntakeLogFields(
+        userId: String,
+        logId: String,
+        changes: Map<String, Any>
+    ) {
+        try {
+            mFireStore.collection("users")
+                .document(userId)
+                .collection("intakeLogs")
+                .document(logId)
+                .update(changes)
+                .await()
+        } catch (e: Exception) {
+            throw Exception("Error updating intake log: ${e.message}")
         }
     }
 }

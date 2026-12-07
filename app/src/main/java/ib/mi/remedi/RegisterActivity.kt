@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.method.PasswordTransformationMethod
+import android.util.Log
 import android.util.Patterns
 import android.widget.Button
 import android.widget.CheckBox
@@ -15,6 +16,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
+import ib.mi.remedi.models.User
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
@@ -30,6 +33,7 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var backButton: ImageButton
 
     private lateinit var auth: FirebaseAuth
+    private val firestore = FirestoreClass()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,6 +67,7 @@ class RegisterActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 updateRequirements()
             }
+
             override fun afterTextChanged(s: Editable?) {}
         }
         passwordInput.addTextChangedListener(watcher)
@@ -83,9 +88,12 @@ class RegisterActivity : AppCompatActivity() {
 
         passwordRequirements.text = getString(
             R.string.requirements_live,
-            tick(PasswordRules.hasMinLength(password)), password.length,
-            tick(PasswordRules.hasEnoughDigits(password)), digits,
-            tick(PasswordRules.hasEnoughSpecial(password)), special,
+            tick(PasswordRules.hasMinLength(password)),
+            password.length,
+            tick(PasswordRules.hasEnoughDigits(password)),
+            digits,
+            tick(PasswordRules.hasEnoughSpecial(password)),
+            special,
             tick(match)
         )
     }
@@ -107,41 +115,49 @@ class RegisterActivity : AppCompatActivity() {
                 fullNameInput.requestFocus()
                 false
             }
+
             email.isEmpty() -> {
                 emailInput.error = getString(R.string.error_email_empty)
                 emailInput.requestFocus()
                 false
             }
+
             !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
                 emailInput.error = getString(R.string.error_email_invalid)
                 emailInput.requestFocus()
                 false
             }
+
             !PasswordRules.hasMinLength(password) -> {
                 passwordInput.error = getString(R.string.error_password_short)
                 passwordInput.requestFocus()
                 false
             }
+
             !PasswordRules.hasEnoughDigits(password) -> {
                 passwordInput.error = getString(R.string.error_password_digit)
                 passwordInput.requestFocus()
                 false
             }
+
             !PasswordRules.hasEnoughSpecial(password) -> {
                 passwordInput.error = getString(R.string.error_password_special)
                 passwordInput.requestFocus()
                 false
             }
+
             confirm.isEmpty() -> {
                 confirmPasswordInput.error = getString(R.string.error_confirm_empty)
                 confirmPasswordInput.requestFocus()
                 false
             }
+
             confirm != password -> {
                 confirmPasswordInput.error = getString(R.string.error_confirm_mismatch)
                 confirmPasswordInput.requestFocus()
                 false
             }
+
             else -> true
         }
     }
@@ -155,8 +171,7 @@ class RegisterActivity : AppCompatActivity() {
 
         registerButton.isEnabled = false
 
-        auth.createUserWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
+        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     val uid = task.result?.user?.uid
                     if (uid == null) {
@@ -166,15 +181,12 @@ class RegisterActivity : AppCompatActivity() {
                     }
 
                     val user = User(
-                        id = uid,
-                        name = name,
-                        email = email
+                        uid, name, email
                     )
 
                     lifecycleScope.launch {
                         try {
-                            FirestoreClass().registerOrUpdateUser(user)
-                            registerButton.isEnabled = true
+                            firestore.registerOrUpdateUser(user)
                             auth.signOut()
 
                             val reply = Intent().apply {
@@ -182,21 +194,26 @@ class RegisterActivity : AppCompatActivity() {
                             }
                             setResult(RESULT_OK, reply)
                             finish()
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            registerButton.isEnabled = true
+                            Log.e("RegisterActivity", "Save user failed", e)
                             auth.signOut()
                             Toast.makeText(
                                 this@RegisterActivity,
-                                e.message ?: "Account created, but failed to save profile.",
+                                "Account created, but failed to save profile.",
                                 Toast.LENGTH_LONG
                             ).show()
+                        } finally {
+                            registerButton.isEnabled = true
                         }
                     }
                 } else {
                     registerButton.isEnabled = true
                     Toast.makeText(
                         this,
-                        task.exception?.message ?: "Registration failed. Check input and connection.",
+                        task.exception?.message
+                            ?: "Registration failed. Check input and connection.",
                         Toast.LENGTH_LONG
                     ).show()
                 }

@@ -10,5 +10,6 @@
     <color name="remedi_chip_light">#EDF9EE</color>
     <color name="remedi_skip">#D9D9D9</color>
     <color name="remedi_clock">#4A86C8</color>
-    <color name="remedi_nav_selected">#E4E4E4</color>
+    <color name="remedi_gold">#E3B04B</color>
+    <color name="remedi_nav_selected">#C8DEC9</color>
 </resources>

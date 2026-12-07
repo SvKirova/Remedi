@@ -40,10 +40,10 @@
             android:background="@android:color/transparent"
             app:elevation="0dp"
             app:itemActiveIndicatorStyle="@style/Remedi.BottomNav.Indicator"
-            app:itemIconSize="26dp"
-            app:itemIconTint="@color/remedi_dark"
+            app:itemIconSize="30dp"
             app:labelVisibilityMode="unlabeled"
             app:menu="@menu/bottom_nav_menu"
+            app:itemIconTint="@color/remedi_dark"
             app:paddingBottomSystemWindowInsets="false" />
 
     </com.google.android.material.card.MaterialCardView>
