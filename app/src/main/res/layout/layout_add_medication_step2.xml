@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/addStep2Container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/step2BackButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_circle_white"
+                android:contentDescription="@string/back"
+                android:elevation="4dp"
+                android:src="@drawable/ic_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/vampiro_one"
+                android:gravity="center"
+                android:text="@string/schedule_title"
+                android:textColor="@color/remedi_dark"
+                android:textSize="28sp" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@color/remedi_dark" />
+
+        <LinearLayout
+            android:id="@+id/timesContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/addMoreTimeRow"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/poppins_medium"
+                android:text="@string/label_more"
+                android:textColor="@color/remedi_dark"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_medium"
+                android:text="@string/label_plus"
+                android:textColor="@color/remedi_dark"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/remedi_dark" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/poppins_medium"
+            android:text="@string/label_days_taken"
+            android:textColor="@color/remedi_dark"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ToggleButton
+                android:id="@+id/dayMon"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_mon"
+                android:textOn="@string/day_mon"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/dayTue"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_tue"
+                android:textOn="@string/day_tue"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/dayWed"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_wed"
+                android:textOn="@string/day_wed"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/dayThu"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_thu"
+                android:textOn="@string/day_thu"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/dayFri"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_fri"
+                android:textOn="@string/day_fri"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/daySat"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_sat"
+                android:textOn="@string/day_sat"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/daySun"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_day_toggle"
+                android:checked="true"
+                android:fontFamily="@font/poppins_medium"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/remedi_dark"
+                android:textOff="@string/day_sun"
+                android:textOn="@string/day_sun"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="18dp"
+            android:background="@color/remedi_dark" />
+
+        <LinearLayout
+            android:id="@+id/startDateRow"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/poppins_medium"
+                android:text="@string/label_start_date"
+                android:textColor="@color/remedi_dark"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/startDateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_regular"
+                android:textColor="@color/remedi_dark"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/remedi_dark" />
+
+        <LinearLayout
+            android:id="@+id/endDateRow"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/poppins_medium"
+                android:text="@string/label_end_date"
+                android:textColor="@color/remedi_dark"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/endDateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_regular"
+                android:text="@string/no_end_date_arrow"
+                android:textColor="@color/remedi_dark"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/remedi_dark" />
+
+        <Button
+            android:id="@+id/addButton"
+            android:layout_width="210dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="36dp"
+            android:backgroundTint="@color/remedi_primary"
+            android:elevation="6dp"
+            android:fontFamily="@font/poppins_medium"
+            android:stateListAnimator="@null"
+            android:text="@string/action_add"
+            android:textAllCaps="false"
+            android:textColor="@color/remedi_white"
+            android:textSize="18sp"
+            app:cornerRadius="28dp" />
+    </LinearLayout>
+</ScrollView>

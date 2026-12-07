@@ -46,7 +46,6 @@
     <string name="error_password_special">Add at least one special character, for example ! ? # $. Spaces do not count.</string>
     <string name="error_confirm_empty">Repeat your password.</string>
     <string name="error_confirm_mismatch">The passwords do not match.</string>
-    <string name="error_email_taken">An account with this email already exists.</string>
     <string name="error_network">No internet connection. Check your network and try again.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 
@@ -65,18 +64,11 @@
     <string name="home_doses_list_desc">Today\'s scheduled medications</string>
     <string name="home_progress">%1$d of %2$d taken</string>
     <string name="home_empty">No doses scheduled for today.</string>
-    <string name="dose_detail">%1$s · %2$s</string>
     <string name="dose_take">Take</string>
     <string name="dose_skip">Skip</string>
     <string name="dose_add_note">Add note</string>
-    <string name="dose_take_desc">Take %1$s</string>
-    <string name="dose_skip_desc">Skip %1$s</string>
-    <string name="dose_note_desc">Add note for %1$s</string>
     <string name="dose_note_title">Note for %1$s</string>
     <string name="dose_note_hint">How did you feel? </string>
-    <string name="dose_status_taken">Taken</string>
-    <string name="dose_status_skipped">Skipped</string>
-    <string name="dose_status_pending">Not taken yet</string>
 
     <!-- Medications list and cards -->
     <string name="tab_active">Active</string>
