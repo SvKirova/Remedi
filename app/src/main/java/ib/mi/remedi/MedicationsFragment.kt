@@ -100,7 +100,8 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
                 allLogs = firestore.loadIntakeLogs(userId)
                 renderList()
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Failed to load medications.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Failed to load medications.", Toast.LENGTH_SHORT)
+                    .show()
             }
         }
     }
@@ -129,13 +130,14 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         val inflater = LayoutInflater.from(requireContext())
 
         for (med in filteredList) {
-            val card = inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
-            bindMedicationCard(card, med)
+            val card =
+                inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
+            bindMedicationCard(card, med, todayIso)
             medicationsListContainer.addView(card)
         }
     }
 
-    private fun bindMedicationCard(card: View, med: Medication) {
+    private fun bindMedicationCard(card: View, med: Medication, todayIso: String) {
         val iconView = card.findViewById<ImageView>(R.id.medIcon)
         val nameText = card.findViewById<TextView>(R.id.medNameText)
         val dateRangeText = card.findViewById<TextView>(R.id.medDateRangeText)
@@ -189,14 +191,18 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
             totalDays = elapsedDays
         }
 
-        val currentDays = minOf(elapsedDays, totalDays)
+        val completedDays = countCompletedDays(med, allLogs, todayIso)
         val dosesPerDay = maxOf(1, med.times.size)
         val totalDoses = totalDays * dosesPerDay
 
-        daysText.text = getString(R.string.med_days_progress, currentDays, totalDays)
+        daysText.text = getString(R.string.med_days_progress, completedDays, totalDays)
         dosesText.text = getString(R.string.med_doses_progress, takenDoses, totalDoses)
 
-        val ratio = currentDays.toFloat() / totalDays.toFloat()
+        val ratio = if (totalDays > 0) {
+            (completedDays.toFloat() / totalDays.toFloat()).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
         greenFill.post {
             val parent = greenFill.parent
             if (parent is View) {
@@ -211,6 +217,82 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
             intent.putExtra("EDIT_MEDICATION_ID", med.id)
             startActivity(intent)
         }
+    }
+
+    private fun countCompletedDays(
+        med: Medication,
+        logs: List<IntakeLog>,
+        todayIso: String
+    ): Int {
+        if (med.times.isEmpty() || med.daysOfWeek.isEmpty()) return 0
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val dateTimeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+
+        val startDate = dateFormat.parse(med.startDate) ?: return 0
+        val effectiveEndIso = if (med.endDate != null && med.endDate < todayIso) {
+            med.endDate
+        } else {
+            todayIso
+        }
+        val endDate = dateFormat.parse(effectiveEndIso) ?: return 0
+        if (startDate.after(endDate)) return 0
+
+        val logsForMed = logs.filter { it.medicationId == med.id }
+
+        val cal = Calendar.getInstance().apply {
+            time = startDate
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+
+        val endCal = Calendar.getInstance().apply {
+            time = endDate
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }
+
+        var completedDays = 0
+
+        while (!cal.after(endCal)) {
+            val weekday = if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY) {
+                7
+            } else {
+                cal.get(Calendar.DAY_OF_WEEK) - 1
+            }
+
+            if (weekday in med.daysOfWeek) {
+                val dayIso = dateFormat.format(cal.time)
+                var allDosesDone = true
+
+                for (time in med.times) {
+                    val scheduledAt = dateTimeFormat.parse("$dayIso $time")?.time
+                    if (scheduledAt == null) {
+                        allDosesDone = false
+                        break
+                    }
+
+                    val matchingLog = logsForMed.find { it.scheduledAt == scheduledAt }
+                    val isDone = matchingLog != null &&
+                            (matchingLog.status == DoseStatus.TAKEN || matchingLog.status == DoseStatus.SKIPPED)
+
+                    if (!isDone) {
+                        allDosesDone = false
+                        break
+                    }
+                }
+
+                if (allDosesDone) {
+                    completedDays++
+                }
+            }
+            cal.add(Calendar.DAY_OF_MONTH, 1)
+        }
+        return completedDays
     }
 
     private fun formatPrettyDate(isoDate: String): String {
