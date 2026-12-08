@@ -117,7 +117,10 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
 
         val filteredList = mutableListOf<Medication>()
         for (med in allMedications) {
-            val isCompleted = med.endDate != null && todayIso > med.endDate
+            val completedDays = countCompletedDays(med, allLogs, todayIso)
+            val totalDays = countScheduledDays(med, todayIso)
+
+            val isCompleted = totalDays > 0 && completedDays == totalDays
             if (showingActiveTab && !isCompleted) {
                 filteredList.add(med)
             } else if (!showingActiveTab && isCompleted) {
@@ -135,10 +138,52 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         val inflater = LayoutInflater.from(requireContext())
 
         for (med in filteredList) {
-            val card = inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
+            val card =
+                inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
             bindMedicationCard(card, med, todayIso)
             medicationsListContainer.addView(card)
         }
+    }
+
+    private fun countScheduledDays(med: Medication, todayIso: String): Int {
+        if (med.daysOfWeek.isEmpty()) return 0
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val startDate = dateFormat.parse(med.startDate) ?: return 0
+
+        val effectiveEndIso = if (med.endDate != null && med.endDate < todayIso) {
+            med.endDate
+        } else {
+            todayIso
+        }
+
+        val endDate = dateFormat.parse(effectiveEndIso) ?: return 0
+
+        val cal = Calendar.getInstance().apply {
+            time = startDate
+        }
+
+        val endCal = Calendar.getInstance().apply {
+            time = endDate
+        }
+
+        var totalDays = 0
+
+        while (!cal.after(endCal)) {
+            val weekday = if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY) {
+                7
+            } else {
+                cal.get(Calendar.DAY_OF_WEEK) - 1
+            }
+
+            if (weekday in med.daysOfWeek) {
+                totalDays++
+            }
+
+            cal.add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        return totalDays
     }
 
     private fun bindMedicationCard(card: View, med: Medication, todayIso: String) {
