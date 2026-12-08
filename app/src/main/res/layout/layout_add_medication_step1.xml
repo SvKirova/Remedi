@@ -88,8 +88,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_gold_badge"
-                        android:backgroundTint="@color/remedi_dark"
+                        android:background="@drawable/bg_fab"
                         android:contentDescription="@null"
                         android:padding="2dp"
                         android:src="@drawable/ic_check_small"
@@ -137,12 +136,12 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_gold_badge"
+                        android:background="@drawable/bg_fab"
                         android:contentDescription="@null"
                         android:padding="2dp"
                         android:src="@drawable/ic_check_small"
                         android:visibility="invisible"
-                        app:tint="@color/remedi_dark" />
+                        app:tint="@color/remedi_white" />
                 </FrameLayout>
 
                 <TextView
@@ -186,12 +185,12 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_gold_badge"
+                        android:background="@drawable/bg_fab"
                         android:contentDescription="@null"
                         android:padding="2dp"
                         android:src="@drawable/ic_check_small"
                         android:visibility="invisible"
-                        app:tint="@color/remedi_dark" />
+                        app:tint="@color/remedi_white" />
                 </FrameLayout>
 
                 <TextView
@@ -235,12 +234,12 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_gold_badge"
+                        android:background="@drawable/bg_fab"
                         android:contentDescription="@null"
                         android:padding="2dp"
                         android:src="@drawable/ic_check_small"
                         android:visibility="invisible"
-                        app:tint="@color/remedi_dark" />
+                        app:tint="@color/remedi_white" />
                 </FrameLayout>
 
                 <TextView
@@ -284,12 +283,12 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_gravity="bottom|end"
-                        android:background="@drawable/bg_gold_badge"
+                        android:background="@drawable/bg_fab"
                         android:contentDescription="@null"
                         android:padding="2dp"
                         android:src="@drawable/ic_check_small"
                         android:visibility="invisible"
-                        app:tint="@color/remedi_dark" />
+                        app:tint="@color/remedi_white"  />
                 </FrameLayout>
 
                 <TextView
