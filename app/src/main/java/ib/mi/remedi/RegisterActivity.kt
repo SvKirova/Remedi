@@ -52,7 +52,11 @@ class RegisterActivity : AppCompatActivity() {
         backButton = findViewById(R.id.backButton)
 
         backButton.setOnClickListener { finish() }
-        signInLink.setOnClickListener { finish() }
+        signInLink.setOnClickListener {
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
+            finish()
+        }
 
         showPasswordsCheck.setOnCheckedChangeListener { _, isChecked ->
             val method = if (isChecked) null else PasswordTransformationMethod.getInstance()
@@ -169,7 +173,9 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun registerUser() {
-        if (!validateRegisterDetails()) return
+        if (!validateRegisterDetails()) {
+            return
+        }
 
         val name = fullNameInput.text.toString().trim()
         val email = emailInput.text.toString().trim()
