@@ -15,16 +15,19 @@ class FirestoreClass {
     private val db = FirebaseFirestore.getInstance()
 
     /**
-     * Registers or updates a user in Firestore.
+     * Registers a new user in Firestore by creating their user document.
      *
      * @param user The user object to save.
      * @throws Exception If there is an error during the save operation.
      */
-    suspend fun registerOrUpdateUser(user: User) {
+    suspend fun registerUser(user: User) {
         try {
-            db.collection("users").document(user.id).set(user).await()
+            db.collection("users")
+                .document(user.id)
+                .set(user)
+                .await()
         } catch (e: Exception) {
-            throw Exception("Error saving user data: ${e.message}")
+            throw Exception("Error registering user: ${e.message}")
         }
     }
 

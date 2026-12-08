@@ -190,7 +190,7 @@ class RegisterActivity : AppCompatActivity() {
 
                 lifecycleScope.launch {
                     try {
-                        firestore.registerOrUpdateUser(user)
+                        firestore.registerUser(user)
                         auth.signOut()
 
                         val reply = Intent().apply {
