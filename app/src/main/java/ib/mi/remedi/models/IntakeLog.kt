@@ -7,7 +7,7 @@ data class IntakeLog(
     val medicationId: String = "",
     val scheduledAt: Long = System.currentTimeMillis(),
     val takenAt: Long? = null,
-    val status: DoseStatus = DoseStatus.TAKEN,
+    val status: DoseStatus = DoseStatus.PENDING,
     val note: String = ""
 ) {
     companion object {
@@ -21,11 +21,11 @@ data class IntakeLog(
             val doseStatus = if (statusString != null) {
                 try {
                     DoseStatus.valueOf(statusString)
-                } catch (e: Exception) {
-                    DoseStatus.TAKEN
+                } catch (_: Exception) {
+                    DoseStatus.PENDING
                 }
             } else {
-                DoseStatus.TAKEN
+                DoseStatus.PENDING
             }
 
             val note = values["note"] as? String ?: ""
