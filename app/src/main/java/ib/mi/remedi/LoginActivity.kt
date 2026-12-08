@@ -62,8 +62,8 @@ class LoginActivity : AppCompatActivity() {
         backButton.setOnClickListener { finish() }
 
         showPasswordCheck.setOnCheckedChangeListener { _, isChecked ->
-            passwordInput.transformationMethod =
-                if (isChecked) null else PasswordTransformationMethod.getInstance()
+            val method = if (isChecked) null else PasswordTransformationMethod.getInstance()
+            passwordInput.transformationMethod = method
             passwordInput.setSelection(passwordInput.text.length)
         }
 
@@ -117,8 +117,7 @@ class LoginActivity : AppCompatActivity() {
 
         loginButton.isEnabled = false
 
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
+        auth.signInWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
                 loginButton.isEnabled = true
                 if (task.isSuccessful) {
                     goToMainActivity()
