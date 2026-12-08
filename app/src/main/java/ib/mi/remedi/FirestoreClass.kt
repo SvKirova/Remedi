@@ -12,7 +12,7 @@ import ib.mi.remedi.models.IntakeLog
  */
 class FirestoreClass {
 
-    private val mFireStore = FirebaseFirestore.getInstance()
+    private val db = FirebaseFirestore.getInstance()
 
     /**
      * Registers or updates a user in Firestore.
@@ -22,7 +22,7 @@ class FirestoreClass {
      */
     suspend fun registerOrUpdateUser(user: User) {
         try {
-            mFireStore.collection("users").document(user.id).set(user).await()
+            db.collection("users").document(user.id).set(user).await()
         } catch (e: Exception) {
             throw Exception("Error saving user data: ${e.message}")
         }
@@ -37,7 +37,7 @@ class FirestoreClass {
      */
     suspend fun loadUserData(userId: String): Map<String, Any>? {
         try {
-            val documentSnapshot = mFireStore.collection("users")
+            val documentSnapshot = db.collection("users")
                 .document(userId)
                 .get()
                 .await()
@@ -56,7 +56,7 @@ class FirestoreClass {
      */
     suspend fun saveMedication(userId: String, medication: Medication) {
         try {
-            mFireStore.collection("users")
+            db.collection("users")
                 .document(userId)
                 .collection("medications")
                 .document(medication.id)
@@ -76,7 +76,7 @@ class FirestoreClass {
      */
     suspend fun loadMedications(userId: String): List<Medication> {
         try {
-            val snapshot = mFireStore.collection("users")
+            val snapshot = db.collection("users")
                 .document(userId)
                 .collection("medications")
                 .get()
@@ -99,7 +99,7 @@ class FirestoreClass {
      */
     suspend fun deleteMedication(userId: String, medicationId: String) {
         try {
-            mFireStore.collection("users")
+            db.collection("users")
                 .document(userId)
                 .collection("medications")
                 .document(medicationId)
@@ -119,7 +119,7 @@ class FirestoreClass {
      */
     suspend fun saveIntakeLog(userId: String, log: IntakeLog) {
         try {
-            mFireStore.collection("users")
+            db.collection("users")
                 .document(userId)
                 .collection("intakeLogs")
                 .document(log.id)
@@ -139,7 +139,7 @@ class FirestoreClass {
      */
     suspend fun loadIntakeLogs(userId: String): List<IntakeLog> {
         try {
-            val snapshot = mFireStore.collection("users")
+            val snapshot = db.collection("users")
                 .document(userId)
                 .collection("intakeLogs")
                 .get()
@@ -150,31 +150,6 @@ class FirestoreClass {
             }
         } catch (e: Exception) {
             throw Exception("Error loading intake logs: ${e.message}")
-        }
-    }
-
-    /**
-     * Updates specific fields in a user's intake log document while preserving other fields.
-     *
-     * @param userId The ID of the user who owns the intake log.
-     * @param logId The ID of the intake log document to update.
-     * @param changes A map containing only the fields and new values to update.
-     * @throws Exception If there is an error during the update operation.
-     */
-    suspend fun updateIntakeLogFields(
-        userId: String,
-        logId: String,
-        changes: Map<String, Any>
-    ) {
-        try {
-            mFireStore.collection("users")
-                .document(userId)
-                .collection("intakeLogs")
-                .document(logId)
-                .update(changes)
-                .await()
-        } catch (e: Exception) {
-            throw Exception("Error updating intake log: ${e.message}")
         }
     }
 }

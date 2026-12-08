@@ -263,7 +263,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 val text = input.text.toString().trim()
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
-                        firestore.updateIntakeLogFields(userId, log.id, mapOf("note" to text))
+                        firestore.saveIntakeLog(userId, log.copy(note = text))
                         loadDoses()
                     } catch (e: CancellationException) {
                         throw e
