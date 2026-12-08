@@ -116,6 +116,12 @@ class RegisterActivity : AppCompatActivity() {
                 false
             }
 
+            name.length > PasswordRules.MAX_NAME_LENGTH -> {
+                fullNameInput.error = "Name must be 80 characters or fewer"
+                fullNameInput.requestFocus()
+                false
+            }
+
             email.isEmpty() -> {
                 emailInput.error = getString(R.string.error_email_empty)
                 emailInput.requestFocus()
@@ -172,51 +178,49 @@ class RegisterActivity : AppCompatActivity() {
         registerButton.isEnabled = false
 
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    val uid = task.result?.user?.uid
-                    if (uid == null) {
-                        registerButton.isEnabled = true
-                        auth.signOut()
-                        return@addOnCompleteListener
-                    }
-
-                    val user = User(
-                        uid, name, email
-                    )
-
-                    lifecycleScope.launch {
-                        try {
-                            firestore.registerOrUpdateUser(user)
-                            auth.signOut()
-
-                            val reply = Intent().apply {
-                                putExtra(LoginActivity.EXTRA_REGISTERED_EMAIL, email)
-                            }
-                            setResult(RESULT_OK, reply)
-                            finish()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.e("RegisterActivity", "Save user failed", e)
-                            auth.signOut()
-                            Toast.makeText(
-                                this@RegisterActivity,
-                                "Account created, but failed to save profile.",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        } finally {
-                            registerButton.isEnabled = true
-                        }
-                    }
-                } else {
+            if (task.isSuccessful) {
+                val uid = task.result?.user?.uid
+                if (uid == null) {
                     registerButton.isEnabled = true
-                    Toast.makeText(
-                        this,
-                        task.exception?.message
-                            ?: "Registration failed. Check input and connection.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    auth.signOut()
+                    return@addOnCompleteListener
                 }
+
+                val user = User(uid, name, email)
+
+                lifecycleScope.launch {
+                    try {
+                        firestore.registerOrUpdateUser(user)
+                        auth.signOut()
+
+                        val reply = Intent().apply {
+                            putExtra(LoginActivity.EXTRA_REGISTERED_EMAIL, email)
+                        }
+                        setResult(RESULT_OK, reply)
+                        finish()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e("RegisterActivity", "Save user failed", e)
+                        auth.signOut()
+                        Toast.makeText(
+                            this@RegisterActivity,
+                            "Save failed. Please try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } finally {
+                        registerButton.isEnabled = true
+                    }
+                }
+            } else {
+                registerButton.isEnabled = true
+                Log.e("RegisterActivity", "Registration failed", task.exception)
+                Toast.makeText(
+                    this,
+                    "Registration failed. Check your input and connection.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
+        }
     }
 }

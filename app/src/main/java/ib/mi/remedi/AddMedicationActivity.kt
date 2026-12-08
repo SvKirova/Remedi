@@ -3,6 +3,7 @@ package ib.mi.remedi
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -17,17 +18,18 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
 import ib.mi.remedi.models.FoodRelation
 import ib.mi.remedi.models.Medication
 import ib.mi.remedi.models.MedicationType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
-import androidx.core.view.isVisible
 
 class AddMedicationActivity : AppCompatActivity() {
 
@@ -204,7 +206,10 @@ class AddMedicationActivity : AppCompatActivity() {
                 } else {
                     getString(R.string.no_end_date_arrow)
                 }
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("AddMedicationActivity", "Load medication failed", e)
                 Toast.makeText(this@AddMedicationActivity, "Could not load medication.", Toast.LENGTH_SHORT).show()
             }
         }
@@ -216,13 +221,19 @@ class AddMedicationActivity : AppCompatActivity() {
             .setTitle("Delete Medication?")
             .setMessage("Are you sure you want to delete this medication?")
             .setPositiveButton("Delete") { _, _ ->
+                deleteMedButton.isEnabled = false
                 lifecycleScope.launch {
                     try {
                         firestore.deleteMedication(userId, medId)
                         Toast.makeText(this@AddMedicationActivity, "Medication deleted.", Toast.LENGTH_SHORT).show()
                         finish()
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e("AddMedicationActivity", "Delete medication failed", e)
                         Toast.makeText(this@AddMedicationActivity, "Failed to delete.", Toast.LENGTH_SHORT).show()
+                    } finally {
+                        deleteMedButton.isEnabled = true
                     }
                 }
             }
@@ -278,6 +289,7 @@ class AddMedicationActivity : AppCompatActivity() {
             medNameInput.error = "Enter medication name"
             return false
         }
+
         if (dose == null || dose < 0.1) {
             medDoseInput.error = "Enter a valid dose"
             return false
@@ -403,8 +415,16 @@ class AddMedicationActivity : AppCompatActivity() {
                 val message = if (editingMedicationId != null) "Medication updated!" else "Medication added!"
                 Toast.makeText(this@AddMedicationActivity, message, Toast.LENGTH_SHORT).show()
                 finish()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(this@AddMedicationActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                Log.e("AddMedicationActivity", "Save medication failed", e)
+                Toast.makeText(
+                    this@AddMedicationActivity,
+                    "Save failed. Please try again.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } finally {
                 addButton.isEnabled = true
             }
         }

@@ -2,6 +2,7 @@ package ib.mi.remedi
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
@@ -17,6 +18,7 @@ import ib.mi.remedi.models.DoseStatus
 import ib.mi.remedi.models.IntakeLog
 import ib.mi.remedi.models.Medication
 import ib.mi.remedi.models.MedicationType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -66,7 +68,6 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         }
 
         updateTabStyles()
-        loadData()
     }
 
     override fun onResume() {
@@ -99,9 +100,13 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
                 allMedications = firestore.loadMedications(userId)
                 allLogs = firestore.loadIntakeLogs(userId)
                 renderList()
-            } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Failed to load medications.", Toast.LENGTH_SHORT)
-                    .show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("MedicationsFragment", "Failed to load medications", e)
+                context?.let { ctx ->
+                    Toast.makeText(ctx, "Failed to load medications.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -130,8 +135,7 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         val inflater = LayoutInflater.from(requireContext())
 
         for (med in filteredList) {
-            val card =
-                inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
+            val card = inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
             bindMedicationCard(card, med, todayIso)
             medicationsListContainer.addView(card)
         }
@@ -213,8 +217,9 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         }
 
         editButton.setOnClickListener {
-            val intent = Intent(requireContext(), AddMedicationActivity::class.java)
-            intent.putExtra("EDIT_MEDICATION_ID", med.id)
+            val intent = Intent(requireContext(), AddMedicationActivity::class.java).apply {
+                putExtra("EDIT_MEDICATION_ID", med.id)
+            }
             startActivity(intent)
         }
     }

@@ -33,8 +33,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         val emailText = view.findViewById<TextView>(R.id.profileEmail)
 
         emailText.text = firebaseUser.email
-        nameText.text = firebaseUser.displayName?.takeIf { it.isNotBlank() }
-            ?: getString(R.string.profile_no_name)
+        nameText.text = firebaseUser.displayName?.takeIf { it.isNotBlank() } ?: getString(R.string.profile_no_name)
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {

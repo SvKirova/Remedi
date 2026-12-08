@@ -3,6 +3,7 @@ package ib.mi.remedi
 import android.content.Intent
 import android.os.Bundle
 import android.text.method.PasswordTransformationMethod
+import android.util.Log
 import android.util.Patterns
 import android.widget.Button
 import android.widget.CheckBox
@@ -121,11 +122,14 @@ class LoginActivity : AppCompatActivity() {
                 loginButton.isEnabled = true
                 if (task.isSuccessful) {
                     goToMainActivity()
-                } else if (task.exception is FirebaseNetworkException) {
-                    Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show()
                 } else {
-                    passwordInput.error = getString(R.string.error_login_failed)
-                    passwordInput.requestFocus()
+                    Log.e("LoginActivity", "Sign-in failed", task.exception)
+                    if (task.exception is FirebaseNetworkException) {
+                        Toast.makeText(this, R.string.error_network, Toast.LENGTH_LONG).show()
+                    } else {
+                        passwordInput.error = getString(R.string.error_login_failed)
+                        passwordInput.requestFocus()
+                    }
                 }
             }
     }

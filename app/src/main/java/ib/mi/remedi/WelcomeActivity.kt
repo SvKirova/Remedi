@@ -8,13 +8,15 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 
 class WelcomeActivity : AppCompatActivity() {
+
     private val registrationLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
             val email = result.data?.getStringExtra(LoginActivity.EXTRA_REGISTERED_EMAIL)
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.putExtra(LoginActivity.EXTRA_REGISTERED_EMAIL, email)
+            val intent = Intent(this, LoginActivity::class.java).apply {
+                putExtra(LoginActivity.EXTRA_REGISTERED_EMAIL, email)
+            }
             startActivity(intent)
         }
     }
@@ -23,8 +25,9 @@ class WelcomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         if (FirebaseAuth.getInstance().currentUser != null) {
-            val intent = Intent(this, MainActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
             startActivity(intent)
             finish()
             return

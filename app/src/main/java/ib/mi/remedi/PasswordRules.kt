@@ -4,6 +4,7 @@ object PasswordRules {
     const val MIN_LENGTH = 8
     const val MIN_DIGITS = 1
     const val MIN_SPECIAL = 1
+    const val MAX_NAME_LENGTH = 80
 
     fun countDigits(password: String): Int =
         password.count { it.isDigit() }

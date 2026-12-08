@@ -3,6 +3,7 @@ package ib.mi.remedi
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
@@ -23,6 +24,7 @@ import ib.mi.remedi.models.DoseStatus
 import ib.mi.remedi.models.FoodRelation
 import ib.mi.remedi.models.IntakeLog
 import ib.mi.remedi.models.Medication
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -57,8 +59,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<ImageButton>(R.id.addMedicationFab).setOnClickListener {
             startActivity(Intent(requireContext(), AddMedicationActivity::class.java))
         }
-
-        loadDoses()
     }
 
     override fun onResume() {
@@ -74,8 +74,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 val medications = firestore.loadMedications(userId)
                 val logs = firestore.loadIntakeLogs(userId)
                 showTodayDoses(medications, logs)
-            } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Failed to load medications.", Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Failed to load doses", e)
+                context?.let { ctx ->
+                    Toast.makeText(ctx, "Failed to load medications.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -103,12 +108,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     val scheduledDate = dateTimeFormat.parse("$todayIso $time")
                     if (scheduledDate != null) {
                         val scheduledAt = scheduledDate.time
-                        var matchingLog: IntakeLog? = null
-                        for (log in logs) {
-                            if (log.medicationId == med.id && log.scheduledAt == scheduledAt) {
-                                matchingLog = log
-                                break
-                            }
+                        val matchingLog = logs.firstOrNull {
+                            it.medicationId == med.id && it.scheduledAt == scheduledAt
                         }
                         todayDoses.add(Triple(med, scheduledAt, matchingLog))
                     }
@@ -228,8 +229,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             try {
                 firestore.saveIntakeLog(userId, log)
                 loadDoses()
-            } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Failed to update status.", Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Failed to update dose status", e)
+                context?.let { ctx ->
+                    Toast.makeText(ctx, "Failed to update status.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -238,15 +244,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         if (log == null) return
         val context = requireContext()
 
-        val input = EditText(context)
-        input.setText(log.note)
-        input.hint = getString(R.string.dose_note_hint)
-        input.inputType = InputType.TYPE_CLASS_TEXT
+        val input = EditText(context).apply {
+            setText(log.note)
+            hint = getString(R.string.dose_note_hint)
+            inputType = InputType.TYPE_CLASS_TEXT
+        }
 
         val pad = (20 * resources.displayMetrics.density).toInt()
-        val container = FrameLayout(context)
-        container.setPadding(pad, pad / 2, pad, 0)
-        container.addView(input)
+        val container = FrameLayout(context).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
 
         AlertDialog.Builder(context)
             .setTitle(getString(R.string.dose_note_title, medName))
@@ -257,7 +265,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     try {
                         firestore.updateIntakeLogFields(userId, log.id, mapOf("note" to text))
                         loadDoses()
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e("HomeFragment", "Failed to save note", e)
                         Toast.makeText(context, "Failed to save note.", Toast.LENGTH_SHORT).show()
                     }
                 }
