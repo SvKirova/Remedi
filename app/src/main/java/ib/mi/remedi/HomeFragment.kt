@@ -4,24 +4,20 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import ib.mi.remedi.models.DoseStatus
-import ib.mi.remedi.models.FoodRelation
 import ib.mi.remedi.models.IntakeLog
 import ib.mi.remedi.models.Medication
 import kotlinx.coroutines.CancellationException
@@ -38,8 +34,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private lateinit var progressText: TextView
     private lateinit var dayProgress: ProgressBar
-    private lateinit var doseContainer: LinearLayout
+    private lateinit var doseRecyclerView: RecyclerView
     private lateinit var emptyText: TextView
+    private lateinit var doseAdapter: DoseAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -49,8 +46,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         progressText = view.findViewById(R.id.progressText)
         dayProgress = view.findViewById(R.id.dayProgress)
-        doseContainer = view.findViewById(R.id.doseContainer)
+        doseRecyclerView = view.findViewById(R.id.doseRecyclerView)
         emptyText = view.findViewById(R.id.emptyText)
+
+        doseAdapter = DoseAdapter(
+            mutableListOf(),
+            { item ->
+                saveDoseStatus(item.medication, item.scheduledAt, item.log, DoseStatus.TAKEN)
+            },
+            { item ->
+                saveDoseStatus(item.medication, item.scheduledAt, item.log, DoseStatus.SKIPPED)
+            },
+            { item ->
+                showNoteDialog(item.medication.name, item.log)
+            }
+        )
+
+        doseRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        doseRecyclerView.adapter = doseAdapter
 
         val todayLabel = SimpleDateFormat("d MMM", Locale.getDefault()).format(Date())
         view.findViewById<TextView>(R.id.titleText).text =
@@ -96,7 +109,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         val dateTimeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
-        val todayDoses = mutableListOf<Triple<Medication, Long, IntakeLog?>>()
+        val todayDoses = mutableListOf<DoseItem>()
 
         for (med in medications) {
             val isWithinDates = todayIso >= med.startDate &&
@@ -111,99 +124,22 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         val matchingLog = logs.firstOrNull {
                             it.medicationId == med.id && it.scheduledAt == scheduledAt
                         }
-                        todayDoses.add(Triple(med, scheduledAt, matchingLog))
+                        todayDoses.add(DoseItem(med, scheduledAt, matchingLog))
                     }
                 }
             }
         }
 
-        todayDoses.sortBy { it.second }
+        todayDoses.sortBy { it.scheduledAt }
 
-        doseContainer.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-        var takenCount = 0
-
-        for ((med, scheduledAt, log) in todayDoses) {
-            if (log != null && log.status == DoseStatus.TAKEN) {
-                takenCount++
-            }
-            val row = inflater.inflate(R.layout.item_dose, doseContainer, false)
-            bindDoseRow(row, med, scheduledAt, log)
-            doseContainer.addView(row)
-        }
+        val takenCount = todayDoses.count { it.log?.status == DoseStatus.TAKEN }
+        doseAdapter.updateItems(todayDoses)
 
         emptyText.visibility = if (todayDoses.isEmpty()) View.VISIBLE else View.GONE
 
         dayProgress.max = if (todayDoses.isEmpty()) 1 else todayDoses.size
         dayProgress.progress = takenCount
         progressText.text = getString(R.string.home_progress, takenCount, todayDoses.size)
-    }
-
-    private fun bindDoseRow(
-        row: View,
-        med: Medication,
-        scheduledAt: Long,
-        log: IntakeLog?
-    ) {
-        val context = requireContext()
-        val icon = row.findViewById<ImageView>(R.id.statusIcon)
-        val noteText = row.findViewById<TextView>(R.id.noteText)
-        val takeButton = row.findViewById<Button>(R.id.takeButton)
-        val skipButton = row.findViewById<Button>(R.id.skipButton)
-        val addNoteButton = row.findViewById<Button>(R.id.addNoteButton)
-
-        val status = log?.status ?: DoseStatus.PENDING
-        val timeText = SimpleDateFormat("HH:mm", Locale.US).format(Date(scheduledAt))
-        val doseNumber = if (med.dose % 1.0 == 0.0) {
-            med.dose.toInt().toString()
-        } else {
-            med.dose.toString()
-        }
-
-        row.findViewById<TextView>(R.id.nameText).text = med.name
-
-        var detailLine = "$timeText · $doseNumber ${med.unit}"
-        if (med.foodRelation != FoodRelation.NONE) {
-            detailLine += " · ${med.foodRelation.label}"
-        }
-        row.findViewById<TextView>(R.id.detailText).text = detailLine
-
-        val note = log?.note?.trim().orEmpty()
-        if (status == DoseStatus.TAKEN && note.isNotEmpty()) {
-            noteText.text = note
-            noteText.visibility = View.VISIBLE
-        } else {
-            noteText.visibility = View.GONE
-        }
-
-        when (status) {
-            DoseStatus.PENDING -> {
-                icon.setImageResource(R.drawable.ic_schedule)
-                icon.setColorFilter(ContextCompat.getColor(context, R.color.remedi_clock))
-            }
-            DoseStatus.TAKEN -> {
-                icon.setImageResource(R.drawable.ic_check_circle)
-                icon.setColorFilter(ContextCompat.getColor(context, R.color.remedi_dark))
-            }
-            DoseStatus.SKIPPED -> {
-                icon.setImageResource(R.drawable.ic_cancel)
-                icon.setColorFilter(ContextCompat.getColor(context, R.color.remedi_dark))
-            }
-        }
-
-        takeButton.visibility = if (status == DoseStatus.PENDING) View.VISIBLE else View.GONE
-        skipButton.visibility = if (status == DoseStatus.PENDING) View.VISIBLE else View.GONE
-        addNoteButton.visibility = if (status == DoseStatus.TAKEN) View.VISIBLE else View.GONE
-
-        takeButton.setOnClickListener {
-            saveDoseStatus(med, scheduledAt, log, DoseStatus.TAKEN)
-        }
-        skipButton.setOnClickListener {
-            saveDoseStatus(med, scheduledAt, log, DoseStatus.SKIPPED)
-        }
-        addNoteButton.setOnClickListener {
-            showNoteDialog(med.name, log)
-        }
     }
 
     private fun saveDoseStatus(
@@ -214,7 +150,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     ) {
         val logId = existingLog?.id ?: "${medication.id}_$scheduledAt"
         val takenTime = if (newStatus == DoseStatus.TAKEN) System.currentTimeMillis() else null
-        val savedNote = if (newStatus == DoseStatus.TAKEN && existingLog != null) existingLog.note else ""
+        val savedNote =
+            if (newStatus == DoseStatus.TAKEN && existingLog != null) existingLog.note else ""
 
         val log = IntakeLog(
             logId,

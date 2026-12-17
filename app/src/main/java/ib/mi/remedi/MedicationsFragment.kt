@@ -3,21 +3,19 @@ package ib.mi.remedi
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import ib.mi.remedi.models.DoseStatus
 import ib.mi.remedi.models.IntakeLog
 import ib.mi.remedi.models.Medication
-import ib.mi.remedi.models.MedicationType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -34,8 +32,9 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
     private lateinit var userId: String
     private lateinit var tabActiveButton: TextView
     private lateinit var tabCompletedButton: TextView
-    private lateinit var medicationsListContainer: LinearLayout
+    private lateinit var medicationsRecyclerView: RecyclerView
     private lateinit var emptyMedsText: TextView
+    private lateinit var medicationAdapter: MedicationAdapter
 
     private var showingActiveTab = true
     private var allMedications = listOf<Medication>()
@@ -49,8 +48,17 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
 
         tabActiveButton = view.findViewById(R.id.tabActiveButton)
         tabCompletedButton = view.findViewById(R.id.tabCompletedButton)
-        medicationsListContainer = view.findViewById(R.id.medicationsListContainer)
+        medicationsRecyclerView = view.findViewById(R.id.medicationsRecyclerView)
         emptyMedsText = view.findViewById(R.id.emptyMedsText)
+
+        medicationAdapter = MedicationAdapter(mutableListOf()) { med ->
+            val intent = Intent(requireContext(), AddMedicationActivity::class.java)
+            intent.putExtra("EDIT_MEDICATION_ID", med.id)
+            startActivity(intent)
+        }
+
+        medicationsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        medicationsRecyclerView.adapter = medicationAdapter
 
         tabActiveButton.setOnClickListener { switchTab(showActive = true) }
         tabCompletedButton.setOnClickListener { switchTab(showActive = false) }
@@ -111,7 +119,6 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
     }
 
     private fun renderList() {
-        medicationsListContainer.removeAllViews()
         val todayIso = isoFormat.format(Date())
 
         val medsToShow = allMedications.filter { med ->
@@ -120,95 +127,78 @@ class MedicationsFragment : Fragment(R.layout.fragment_medications) {
         }
 
         if (medsToShow.isEmpty()) {
+            medicationAdapter.updateItems(emptyList())
             emptyMedsText.visibility = View.VISIBLE
             emptyMedsText.text = getString(R.string.meds_empty)
             return
         }
 
         emptyMedsText.visibility = View.GONE
-        val inflater = LayoutInflater.from(requireContext())
 
-        for (med in medsToShow) {
-            val card = inflater.inflate(R.layout.item_medication_card, medicationsListContainer, false)
-            bindMedicationCard(card, med, todayIso)
-            medicationsListContainer.addView(card)
-        }
-    }
-
-    private fun bindMedicationCard(card: View, med: Medication, todayIso: String) {
-        card.findViewById<ImageView>(R.id.medIcon).setImageResource(getIconForType(med.type))
-        card.findViewById<TextView>(R.id.medNameText).text = med.name
-
-        val startText = formatPrettyDate(med.startDate)
-        val endText = if (med.endDate != null) {
-            formatPrettyDate(med.endDate)
-        } else {
-            getString(R.string.med_ongoing_label)
-        }
-        card.findViewById<TextView>(R.id.medDateRangeText).text =
-            getString(R.string.med_date_range, startText, endText)
-
-        val completedDays = getCompletedDates(med, todayIso).size
-        val takenDoses = allLogs.count { it.medicationId == med.id && it.status == DoseStatus.TAKEN }
-
-        val lastDayIso = med.endDate ?: todayIso
-        val totalDays = daysBetween(med.startDate, lastDayIso)
-        val dosesPerDay = maxOf(1, med.times.size)
-        val totalDoses = totalDays * dosesPerDay
-
-        card.findViewById<TextView>(R.id.daysProgressText).text =
-            getString(R.string.med_days_progress, completedDays, totalDays)
-        card.findViewById<TextView>(R.id.dosesProgressText).text =
-            getString(R.string.med_doses_progress, takenDoses, totalDoses)
-
-        val ratio = (completedDays.toFloat() / totalDays).coerceIn(0f, 1f)
-        val greenFill = card.findViewById<View>(R.id.greenProgressFill)
-        greenFill.post {
-            val parent = greenFill.parent
-            if (parent is View) {
-                val params = greenFill.layoutParams
-                params.width = (parent.width * ratio).toInt()
-                greenFill.layoutParams = params
+        val cardItems = medsToShow.map { med ->
+            val startText = formatPrettyDate(med.startDate)
+            val endText = if (med.endDate != null) {
+                formatPrettyDate(med.endDate)
+            } else {
+                getString(R.string.med_ongoing_label)
             }
+
+            val completedDays = getCompletedDates(med, todayIso).size
+            val takenDoses = allLogs.count { it.medicationId == med.id && it.status == DoseStatus.TAKEN }
+
+            val lastDayIso = med.endDate ?: todayIso
+            val totalDays = daysBetween(med.startDate, lastDayIso)
+            val dosesPerDay = maxOf(1, med.times.size)
+            val totalDoses = totalDays * dosesPerDay
+            val ratio = (completedDays.toFloat() / totalDays).coerceIn(0f, 1f)
+
+            MedicationCardItem(
+                medication = med,
+                dateRangeText = getString(R.string.med_date_range, startText, endText),
+                completedDays = completedDays,
+                totalDays = totalDays,
+                takenDoses = takenDoses,
+                totalDoses = totalDoses,
+                ratio = ratio
+            )
         }
 
-        card.findViewById<ImageButton>(R.id.editMedButton).setOnClickListener {
-            val intent = Intent(requireContext(), AddMedicationActivity::class.java)
-            intent.putExtra("EDIT_MEDICATION_ID", med.id)
-            startActivity(intent)
-        }
-    }
-
-    private fun getIconForType(type: MedicationType): Int {
-        return when (type) {
-            MedicationType.CAPSULE -> R.drawable.ic_med_capsule
-            MedicationType.TABLET -> R.drawable.ic_med_tablet
-            MedicationType.LIQUID -> R.drawable.ic_med_liquid
-            MedicationType.DROPS -> R.drawable.ic_med_drops
-            MedicationType.INJECTION -> R.drawable.ic_med_injection
-        }
+        medicationAdapter.updateItems(cardItems)
     }
 
     private fun isMedicationCompleted(med: Medication, todayIso: String): Boolean {
-        val scheduledDays = getScheduledDates(med, todayIso).size
-        val completedDays = getCompletedDates(med, todayIso).size
-        return scheduledDays > 0 && completedDays == scheduledDays
+        val endIso = med.endDate ?: return false
+
+        val allCourseDates = getScheduledDatesForRange(med, med.startDate, endIso)
+        if (allCourseDates.isEmpty()) return false
+
+        val logsForMed = allLogs.filter { it.medicationId == med.id }
+        val allTimesDone = med.times.isNotEmpty() && allCourseDates.all { dayIso ->
+            isDayCompleted(med, dayIso, logsForMed)
+        }
+
+        return todayIso > endIso || allTimesDone
     }
 
     private fun getScheduledDates(med: Medication, todayIso: String): List<String> {
+        val lastDayIso = if (med.endDate != null && med.endDate < todayIso) med.endDate else todayIso
+        return getScheduledDatesForRange(med, med.startDate, lastDayIso)
+    }
+
+    private fun getScheduledDatesForRange(
+        med: Medication,
+        startIso: String,
+        endIso: String
+    ): List<String> {
         if (med.daysOfWeek.isEmpty()) return emptyList()
 
-        val startDate = isoFormat.parse(med.startDate) ?: return emptyList()
-
-        val lastDayIso = if (med.endDate != null && med.endDate < todayIso) med.endDate else todayIso
-        val lastDate = isoFormat.parse(lastDayIso) ?: return emptyList()
+        val startDate = isoFormat.parse(startIso) ?: return emptyList()
+        val lastDate = isoFormat.parse(endIso) ?: return emptyList()
+        if (startDate.after(lastDate)) return emptyList()
 
         val dates = mutableListOf<String>()
-        val day = Calendar.getInstance()
-        day.time = startDate
-
-        val lastDay = Calendar.getInstance()
-        lastDay.time = lastDate
+        val day = Calendar.getInstance().apply { time = startDate }
+        val lastDay = Calendar.getInstance().apply { time = lastDate }
 
         while (!day.after(lastDay)) {
             if (getWeekday(day) in med.daysOfWeek) {

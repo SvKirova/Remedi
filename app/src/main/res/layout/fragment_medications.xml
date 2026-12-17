@@ -54,28 +54,20 @@
         app:layout_constraintStart_toStartOf="@id/tabRow"
         app:layout_constraintTop_toBottomOf="@id/tabRow" />
 
-    <ScrollView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/medicationsRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:contentDescription="@string/meds_list_desc"
-        android:scrollbars="none"
+        android:paddingStart="24dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="100dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/medsDivider">
-
-        <LinearLayout
-            android:id="@+id/medicationsListContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingTop="18dp"
-            android:paddingEnd="24dp"
-            android:paddingBottom="100dp" />
-    </ScrollView>
+        app:layout_constraintTop_toBottomOf="@id/medsDivider" />
 
     <TextView
         android:id="@+id/emptyMedsText"
