@@ -519,7 +519,7 @@
                         android:layout_height="28dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/food_with_food"
-                        android:src="@drawable/ic_food_apple" />
+                        android:src="@drawable/ic_food_with_pill" />
                 </FrameLayout>
 
                 <TextView
